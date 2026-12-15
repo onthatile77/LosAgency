@@ -6,4 +6,7 @@ const base = process.env.GITHUB_ACTIONS === 'true' && repository && !isUserSite
 	? `/${repository}`
 	: '/';
 
-export default defineConfig({ base });
+export default defineConfig({ 
+	site: 'http://losagency.co.za',
+	base: '/',
+});
