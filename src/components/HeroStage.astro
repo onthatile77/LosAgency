@@ -1,0 +1,216 @@
+---
+// VERSION 2 — animated hero, built entirely in code (no video file).
+// Layers: soft water → back canvas (ripples + far petals) → lily + reflection → front canvas (near petals).
+// The lily surfaces on load and bobs; petals fall, land on the water and send out ripples.
+const assetBase = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+---
+<div class="stage" aria-hidden="true">
+  <div class="water"></div>
+  <canvas class="layer" id="sceneBack"></canvas>
+  <div class="lily-wrap" id="lilyWrap">
+    <div class="lily-float" id="lilyFloat">
+      <img class="lily" src={`${assetBase}hero/lily.webp`} width="805" height="590" alt="" fetchpriority="high" decoding="async" />
+    </div>
+    <img class="lily-reflect" src={`${assetBase}hero/lily.webp`} width="805" height="590" alt="" />
+  </div>
+  <canvas class="layer" id="sceneFront"></canvas>
+</div>
+
+<style>
+  .stage { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+  .layer { position: absolute; inset: 0; }
+  .water { position: absolute; left: 0; right: 0; bottom: 0; height: 30%;
+    background:
+      repeating-linear-gradient(to bottom, rgba(255,255,255,.10) 0 1px, transparent 1px 11px),
+      linear-gradient(to bottom, rgba(216,201,244,0), rgba(190,172,236,.30) 55%, rgba(150,125,218,.38));
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 38%);
+            mask-image: linear-gradient(to bottom, transparent, #000 38%);
+    background-size: 100% 11px, 100% 100%; animation: shimmer 9s linear infinite; }
+  @keyframes shimmer { to { background-position: 0 22px, 0 0; } }
+
+  .lily-wrap { position: absolute; right: 5%; bottom: 8.5%; width: min(54vw, 800px); aspect-ratio: 805 / 590; }
+  .lily-float { position: absolute; inset: 0; will-change: transform; }
+  .lily { width: 100%; height: 100%; display: block; filter: drop-shadow(0 20px 28px rgba(69,32,140,.12)); }
+  .lily-reflect { position: absolute; left: 0; top: 96%; width: 100%; height: 100%; transform: scaleY(-.55); transform-origin: top; opacity: .2; filter: blur(3px);
+    -webkit-mask-image: linear-gradient(to top, #000, transparent 55%); mask-image: linear-gradient(to top, #000, transparent 55%);
+    animation: wobble 5s ease-in-out infinite alternate; }
+  @keyframes wobble { from { translate: -4px 0; } to { translate: 5px 2px; } }
+
+  @media (max-width: 900px) {
+    .lily-wrap { width: 96vw; right: -8vw; bottom: auto; top: 12%; }
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  const assetBase = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+
+  const hero = document.querySelector('.hero');
+  const back = document.getElementById('sceneBack');
+  const front = document.getElementById('sceneFront');
+  const wrap = document.getElementById('lilyWrap');
+  const floatEl = document.getElementById('lilyFloat');
+
+  if (hero && back && front && wrap && floatEl) {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const small = matchMedia('(max-width: 700px)').matches;
+    const bctx = back.getContext('2d');
+    const fctx = front.getContext('2d');
+
+    /* ---------- sprites ---------- */
+    const files = { a: 'petal-a', soft: 'petal-a-soft', blur: 'petal-a-blur', b: 'petal-b', c: 'petal-c' };
+    const sprites = {};
+    const loads = Object.entries(files).map(([k, f]) => new Promise((res) => {
+      const im = new Image();
+      im.onload = () => { sprites[k] = im; res(); };
+      im.onerror = res;
+      im.src = `${assetBase}hero/${f}.webp`;
+    }));
+
+    /* ---------- sizing ---------- */
+    let W = 0, H = 0, cx = 0, cy = 0;
+    function resize() {
+      const r = hero.getBoundingClientRect();
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      W = r.width; H = r.height;
+      for (const c of [back, front]) {
+        c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
+        c.style.width = W + 'px'; c.style.height = H + 'px';
+      }
+      bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const lr = wrap.getBoundingClientRect();
+      cx = lr.left - r.left + lr.width * .76;   // where the stems meet the water
+      cy = lr.top - r.top + lr.height * .93;
+    }
+
+    /* ---------- ripples ---------- */
+    const ripples = [];
+    const addRipple = (x, y, R, a = .5, dur = 4.2) => ripples.push({ x, y, R, a, dur, age: 0 });
+    function drawRipples(ctx, dt) {
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const r = ripples[i];
+        r.age += dt;
+        const p = r.age / r.dur;
+        if (p >= 1) { ripples.splice(i, 1); continue; }
+        const e = 1 - Math.pow(1 - p, 2.2);
+        const rx = r.R * e, ry = rx * .17;
+        const al = r.a * Math.pow(1 - p, 1.6);
+        ctx.beginPath(); ctx.ellipse(r.x, r.y, rx, ry, 0, 0, Math.PI * 2);
+        ctx.lineWidth = 5; ctx.strokeStyle = `rgba(160,135,228,${al * .22})`; ctx.stroke();
+        ctx.lineWidth = 1.3; ctx.strokeStyle = `rgba(95,66,178,${al})`; ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(r.x, r.y, rx * .72, ry * .72, 0, 0, Math.PI * 2);
+        ctx.lineWidth = 1; ctx.strokeStyle = `rgba(95,66,178,${al * .5})`; ctx.stroke();
+      }
+    }
+
+    /* ---------- petals ---------- */
+    const COUNT = small ? 7 : 12;
+    const petals = [];
+    function makePetal(initial) {
+      const z = .45 + Math.random() * .95;                       // depth: far .45 → near 1.4
+      const kind = z > 1.15 ? 'blur' : z > .85 ? (Math.random() < .55 ? 'a' : 'soft') : (Math.random() < .5 ? 'c' : 'b');
+      const img = sprites[kind] || sprites.a;
+      const w = 44 + 66 * z;
+      const x0 = W * (.3 + Math.random() * .72);   // keep most petals clear of the headline
+      return {
+        z, kind, img, w, h: img ? w * img.height / img.width : w,
+        x0, x: x0, y: initial ? -H * .1 + Math.random() * H * .62 : -w * 1.4 - Math.random() * H * .35,
+        vy: 26 + 30 * z, amp: 22 + 40 * z, f: .5 + Math.random() * .7, ph: Math.random() * 6.28,
+        drift: (Math.random() - .5) * 10, rot: Math.random() * 6.28, vr: (Math.random() - .5) * .9,
+        flip: Math.random() * 6.28, vf: 1 + Math.random() * 1.4,
+        landY: Math.min(H - 26, cy + (z - .9) * H * .075 + (Math.random() - .5) * 14),
+        state: 'fall', t: 0, age: 0, alpha: 1,
+      };
+    }
+    function drawPetal(p) {
+      if (!p.img) return;
+      const ctx = p.z >= .95 ? fctx : bctx;
+      ctx.save();
+      ctx.globalAlpha = p.alpha * (p.kind === 'c' ? .8 : 1);
+      ctx.translate(p.x, p.y);
+      if (p.state === 'fall') {
+        ctx.rotate(p.rot);
+        ctx.scale(.5 + .5 * Math.abs(Math.cos(p.flip)), 1);
+      } else {                                                    // lying flat on the water
+        ctx.scale(1, .34); ctx.rotate(p.rot);
+      }
+      ctx.drawImage(p.img, -p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    }
+    function stepPetal(p, dt) {
+      if (p.state === 'fall') {
+        p.t += dt;
+        p.y += p.vy * dt;
+        p.x = p.x0 + Math.sin(p.t * p.f + p.ph) * p.amp + p.drift * p.t;
+        p.rot += p.vr * dt + Math.cos(p.t * 1.3 + p.ph) * .01;
+        p.flip += p.vf * dt;
+        if (p.y >= p.landY) {
+          p.state = 'float'; p.age = 0; p.y = p.landY;
+          addRipple(p.x, p.y, 34 + 38 * p.z, .55, 3.2);
+        }
+      } else {
+        p.age += dt;
+        p.x += p.drift * .35 * dt; p.rot += p.vr * .04 * dt;
+        p.alpha = Math.max(0, 1 - Math.pow(p.age / 6.5, 2));
+        if (p.alpha <= 0) Object.assign(p, makePetal(false));
+      }
+    }
+
+    /* ---------- main loop ---------- */
+    let running = false, last = 0, nextRipple = 1.1, clock = 0;
+    function frame(now) {
+      if (!running) return;
+      const dt = Math.min(.05, (now - last) / 1000); last = now; clock += dt;
+      bctx.clearRect(0, 0, W, H); fctx.clearRect(0, 0, W, H);
+      if (clock > nextRipple) {                                   // the lily keeps the water moving
+        addRipple(cx, cy, 250 + Math.random() * 60, .75, 5.2);
+        setTimeout(() => addRipple(cx, cy, 170, .6, 4.4), 450);
+        nextRipple = clock + 2.8 + Math.random() * .8;
+      }
+      drawRipples(bctx, dt);
+      for (const p of petals) { stepPetal(p, dt); drawPetal(p); }
+      requestAnimationFrame(frame);
+    }
+    const start = () => { if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); } };
+    const stop = () => { running = false; };
+
+    /* ---------- intro + idle motion ---------- */
+    function intro() {
+      if (reduce) return;
+      gsap.set(floatEl, { transformOrigin: '58% 94%' });
+      const tl = gsap.timeline();
+      tl.fromTo(floatEl,
+        { opacity: 0, y: 80, scale: .92, rotation: -2.5, filter: 'blur(18px)' },
+        { opacity: 1, y: 0, scale: 1, rotation: 0, filter: 'blur(0px)', duration: 2.1, ease: 'power3.out', clearProps: 'filter' })
+        .add(() => {
+          gsap.to(floatEl, { y: -9, rotation: .9, duration: 3.4, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+        });
+      if (matchMedia('(hover: hover)').matches) {
+        const mx = gsap.quickTo(wrap, 'x', { duration: 1.1, ease: 'power3.out' });
+        const my = gsap.quickTo(wrap, 'y', { duration: 1.1, ease: 'power3.out' });
+        hero.addEventListener('pointermove', (e) => {
+          const r = hero.getBoundingClientRect();
+          mx(-((e.clientX - r.left) / r.width - .5) * 22);
+          my(-((e.clientY - r.top) / r.height - .5) * 12);
+        });
+      }
+    }
+
+    Promise.all(loads).then(() => {
+      resize();
+      for (let i = 0; i < COUNT; i++) petals.push(makePetal(true));
+      if (reduce) {                                               // still frame, no motion
+        for (const p of petals) { p.alpha = .95; drawPetal(p); }
+        addRipple(cx, cy, 210, .5, 1); ripples[0].age = .45; drawRipples(bctx, 0);
+        return;
+      }
+      intro();
+      start();
+      let to;
+      addEventListener('resize', () => { clearTimeout(to); to = setTimeout(() => { resize(); petals.forEach((p) => { p.landY = Math.min(H - 26, cy + (p.z - .9) * H * .075); }); }, 150); });
+      new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop()), { threshold: 0 }).observe(hero);
+      document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+    });
+  }
+</script>

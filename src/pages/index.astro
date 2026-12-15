@@ -1,0 +1,263 @@
+---
+import Layout from '../layouts/Layout.astro';
+import '../styles/global.css';
+import HeroStage from '../components/HeroStage.astro';
+import { site, whatsappLink } from '../data/site.js';
+
+const whatsapp = whatsappLink();
+const assetBase = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+
+const services = [
+  { n: '01', t: 'Wedding and Lobola', items: ['Menus', 'Programmes', 'Welcome cards', 'Thank-you cards', 'Mr & Mrs pictures'] },
+  { n: '02', t: 'Funeral', items: ['Programmes', 'Memorial photos'] },
+  { n: '03', t: 'Birthday and Baby Shower', items: ['Invitations', 'Menus', 'Thank-you cards', 'Pictures of the person celebrating'] },
+  { n: '04', t: 'Welcome Boards', items: ['Welcome signs', 'Names and date', 'Greeting message', 'Custom design'] },
+  { n: '05', t: 'Logo Design', items: ['Custom logo concepts', 'Polished business identity'] },
+  { n: '06', t: 'Business Profiles', items: ['Cover page design', 'Complete business profile design'] },
+];
+const work = [
+  { tag: 'LOGO DESIGN', t: 'Logo Design', d: 'Custom logo concepts and polished brand identities.', img: 'launch.jpg' },
+  { tag: 'EVENT STATIONERY', t: 'Traditional Wedding', d: 'Custom Programmes and Invitation cards for weddings.', img: 'wedding.jpg' },
+  { tag: 'EVENT MENU', t: 'Baby Shower', d: 'Reveal menu cards for your bundle of Joy.', img: 'baby-shower.jpg' },
+  { tag: 'EVENT PROGRAMME', t: 'Birthday Celebration', d: 'Custom birthday programme and Invitation cards.', img: 'birthday.jpg' },
+];
+const testimonials = [
+  { quote: 'I loved the way you engaged with me. It shows professionalism and so much respect for your job. 10/10 for the service delivery.', name: 'Sanele Qwabe' },
+  { quote: 'I love my poster so much! Very clean and professional.', name: 'Bianca Botha' },
+  { quote: 'Very happy and you were so patient, especially with my being uncertain about what I wanted. Thank you.', name: 'Noni Hadebe' },
+  { quote: 'I love my website, highly recommended.', name: 'Sihle Mnguni' },
+  { quote: 'I loved how you were giving me feedback constantly. Great work.', name: 'Thato Masilo' },
+];
+const steps = [
+  { n: '01 /', t: 'Share the brief', d: 'Tell us your event date, guest count and what you’d like to print.' },
+  { n: '02 /', t: 'Review the design', d: 'Review your layout, paper and finishes before approving the print proof.' },
+  { n: '03 /', t: 'Get it in print', d: 'Once the proof is approved, your pieces go into production.' },
+];
+---
+<Layout>
+  <header class="header">
+    <div class="in">
+      <a href={assetBase} class="logo" aria-label="LOS Agency home"><img src={`${assetBase}images/logo.png`} alt="LOS Agency" width="702" height="351" /></a>
+      <nav class="nav" id="site-navigation">
+        <a href="#services">Services</a>
+        <a href="#inspiration">Print Inspiration</a>
+        <a href="#testimonials">Testimonials</a>
+        <a href="#process">Process</a>
+        <a class="menu-cta" href={whatsapp} target="_blank" rel="noopener noreferrer">Start a project</a>
+      </nav>
+      <a href={whatsapp} target="_blank" rel="noopener noreferrer" class="pill light">Start a project
+        <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <button class="menu-toggle" type="button" aria-label="Open navigation" aria-controls="site-navigation" aria-expanded="false">
+        <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+        <svg class="close-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+      </button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <HeroStage />
+    <div class="copy">
+      <div class="eyebrow">Event design &amp; print studio</div>
+      <h1>Print made<br /><em>to be kept.</em></h1>
+      <p>Thoughtful event posters, signage and branded details for the moments you bring people together.</p>
+      <a href={whatsapp} target="_blank" rel="noopener noreferrer" class="pill dark">Start a project
+        <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+    <div class="rule"><span>DESIGNS WORTH YOUR WHILE...</span><i></i><span>FROM THE LOS AGENCY FAMILY</span></div>
+  </section>
+
+  <section class="services" id="services">
+    <div class="wrap">
+      <div class="eyebrow sm">02 / What we make</div>
+      <h2>Print for every occasion.</h2>
+      <p class="services-intro">We design and print for all occasions, from meaningful milestones to growing businesses.</p>
+      <div class="services-grid">
+        {services.map(s => (
+          <article class="service-card">
+            <small>{s.n}</small>
+            <h3>{s.t}</h3>
+            <ul>{s.items.map(item => <li>{item}</li>)}</ul>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="insp" id="inspiration">
+    <div class="wrap">
+      <div class="eyebrow sm">03 / Print inspiration</div>
+      <div class="head">
+        <h2>On paper, in person.</h2>
+        <p>Real work from weddings, events and local businesses.</p>
+      </div>
+      <div class="cards4">
+        {work.map(w => (
+          <article class="card4">
+            <div class="thumb"><div class="img" style={`background-image:url(${assetBase}images/${w.img})`}></div></div>
+            <span class="tag">{w.tag}</span>
+            <h3>{w.t}</h3>
+            <p>{w.d}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="testimonials" id="testimonials" aria-labelledby="testimonials-title">
+    <div class="wrap">
+      <div class="testimonials-heading">
+        <div>
+          <h2 id="testimonials-title">Kind words, kept.</h2>
+          <p>Good work is best told by the people who receive it.</p>
+        </div>
+        <button class="testimonial-toggle" type="button" aria-pressed="false" hidden>
+          <svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" /></svg>
+          <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 12 7-12 7z" /></svg>
+          <span>Pause testimonials</span>
+        </button>
+      </div>
+      <div class="testimonial-window" tabindex="0" aria-label="Client testimonials">
+        <div class="testimonial-track">
+          {[0, 1].map((copy) => (
+            <div class="testimonial-group" aria-hidden={copy === 1 ? 'true' : undefined}>
+              {testimonials.map((testimonial) => (
+                <article class="testimonial-card">
+                  <blockquote>“{testimonial.quote}”</blockquote>
+                  <p class="testimonial-name">{testimonial.name}</p>
+                </article>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="process" id="process">
+    <div class="wrap">
+      <div class="eyebrow sm">05 / The process</div>
+      <h2>From idea to print.</h2>
+      <div class="steps">
+        {steps.map(s => (
+          <div class="step"><small>{s.n}</small><h3>{s.t}</h3><p>{s.d}</p></div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <footer class="contact" id="start">
+    <div class="contact-cta wrap">
+      <div class="contact-copy">
+        <h2>Let’s make it <em>a keepsake.</em></h2>
+        <p class="contact-lede">Planning something? Tell us the date, quantities and pieces you have in mind.</p>
+        <div class="contact-actions">
+          <a href={whatsapp} target="_blank" rel="noopener noreferrer" class="pill pale">Start a project
+            <svg viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+        </div>
+      </div>
+      <figure class="contact-photo">
+        <img src={`${assetBase}images/chocolate.png`} alt="LOS Agency branded thank-you chocolate" width="1042" height="360" loading="lazy" />
+        <figcaption>Thank-you wraps, made to be kept</figcaption>
+      </figure>
+    </div>
+    <div class="contact-footer">
+      <div class="wrap contact-cols">
+        <div><img class="footer-logo" src={`${assetBase}images/logo-white.png`} alt="LOS Agency" width="702" height="351" /></div>
+        <div><span class="footer-label">Navigate</span><a href="#services">Services</a><a href="#inspiration">Print Inspiration</a><a href="#testimonials">Testimonials</a><a href="#process">Process</a></div>
+        <div><span class="footer-label">Contact</span><a href={`mailto:${site.email}`}>{site.email}</a><a href={`tel:${site.phoneTel}`}>{site.phoneDisplay}</a></div>
+      </div>
+    </div>
+  </footer>
+</Layout>
+
+<script>
+  import { gsap } from 'gsap';
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    gsap.from('.hero .copy > *', { opacity: 0, y: 30, duration: .95, stagger: .12, delay: .3, ease: 'power3.out' });
+    gsap.from('.hero .rule', { opacity: 0, duration: 1.2, delay: 1.1 });
+  }
+
+  const menuToggle = document.querySelector('.menu-toggle');
+  const siteNavigation = document.querySelector('#site-navigation');
+
+  if (menuToggle && siteNavigation) {
+    const closeMenu = () => {
+      menuToggle.setAttribute('aria-expanded', 'false');
+      menuToggle.setAttribute('aria-label', 'Open navigation');
+      siteNavigation.classList.remove('is-open');
+    };
+
+    menuToggle.addEventListener('click', () => {
+      const isExpanded = menuToggle.getAttribute('aria-expanded') === 'true';
+      menuToggle.setAttribute('aria-expanded', String(!isExpanded));
+      menuToggle.setAttribute('aria-label', isExpanded ? 'Open navigation' : 'Close navigation');
+      siteNavigation.classList.toggle('is-open', !isExpanded);
+    });
+
+    siteNavigation.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMenu));
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') closeMenu();
+    });
+    matchMedia('(min-width: 1191px)').addEventListener('change', closeMenu);
+  }
+
+  const testimonialSection = document.querySelector('.testimonials');
+  const testimonialToggle = document.querySelector('.testimonial-toggle');
+  const testimonialTrack = document.querySelector('.testimonial-track');
+
+  if (testimonialSection && testimonialToggle && testimonialTrack) {
+    const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+    let isVisible = false;
+    let isPaused = false;
+
+    const syncTestimonialMotion = () => {
+      const shouldPause = !isVisible || isPaused || motionPreference.matches || document.hidden;
+      testimonialTrack.classList.toggle('is-paused', shouldPause);
+      testimonialToggle.querySelector('span').textContent = isPaused ? 'Resume testimonials' : 'Pause testimonials';
+      testimonialToggle.setAttribute('aria-pressed', String(isPaused));
+    };
+
+    testimonialToggle.hidden = false;
+    testimonialToggle.addEventListener('click', () => {
+      isPaused = !isPaused;
+      syncTestimonialMotion();
+    });
+
+    new IntersectionObserver(([entry]) => {
+      isVisible = entry.isIntersecting;
+      syncTestimonialMotion();
+    }).observe(testimonialSection);
+
+    document.addEventListener('visibilitychange', syncTestimonialMotion);
+    motionPreference.addEventListener('change', syncTestimonialMotion);
+    syncTestimonialMotion();
+  }
+</script>
+
+<style is:global>
+  @media (width < 30rem) {
+    p {
+      justify-self: start;
+      align-self: flex-start;
+      grid-row: 2;
+      display: flex;
+      max-width: 100%;
+      padding-right: 0rem;
+      bottom: 0;
+      left: 0;
+    }
+    h1 {
+      padding-top: 0rem;
+      padding-right: 0rem;
+      margin-right: 0;
+      margin-top: 0;
+    }
+    .copy {
+      padding-top: 0rem;
+      padding-bottom: 0;
+      flex: 0 1 auto;
+      margin-top: 0.06rem;
+      height: 75%;
+    }
+  }
+</style>
