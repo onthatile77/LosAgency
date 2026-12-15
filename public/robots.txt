@@ -1,0 +1,4 @@
+USer-agent: *
+Allow: /
+
+Sitemap: https://losagency.co.za/sitemap.xml
