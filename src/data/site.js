@@ -7,5 +7,5 @@ export const site = {
   email: 'los.agencyy@gmail.com',
 };
 
-export const whatsappLink = (text = "Hi LOS Agency, I'd like to start a print project.") =>
+export const whatsappLink = (text = "Hi LOS Agency, I'd like to start a project.") =>
   `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(text)}`;
