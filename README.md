@@ -52,3 +52,4 @@ Astro automatically uses the repository name as the base path during GitHub Acti
 ## Checks
 
 The deployment workflow runs `npm ci` and `npm run build` on each deployment. There is currently no separate automated test suite.
+"bingo"
